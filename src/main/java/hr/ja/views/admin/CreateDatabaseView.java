@@ -131,37 +131,8 @@ public class CreateDatabaseView extends VerticalLayout {
 
         FormLayout form = new FormLayout();
 
-        // form.setMaxColumns(3);
-
-        // form.setAutoRows(true);
 
         form.setWidthFull();
-//        form.getStyle().set("max-width", "100%");
-//        this.setSizeFull(); // VerticalLayout
-//
-//        form.setResponsiveSteps(
-//              new FormLayout.ResponsiveStep("0", 1),
-//              new FormLayout.ResponsiveStep("600px", 2),
-//              new FormLayout.ResponsiveStep("1200px", 3)
-//        );
-
-//        form.setResponsiveSteps(
-//              new FormLayout.ResponsiveStep("10px", 1),
-//              new FormLayout.ResponsiveStep("900px", 2)
-//        );
-
-//        form.setAutoRows(false);
-//        form.add(minPeptideLength, maxPeptideLength, missedCleavage);
-//        form.getElement().appendChild(ElementFactory.createBr());
-//        form.add(dbDir);
-//        form.add(cleanDBdirectory);
-//        form.getElement().appendChild(ElementFactory.createBr());
-//        form.add(uniprotXmlPath);
-//        form.add(sortTempDir);
-//        form.add(dbName);
-//        form.add(enzymeType, taxonomyDivision);
-//        form.add(taxonomyParentsIds);
-//        form.add(ncbiTaxonomyPath);
 
 
         form.setAutoResponsive(true);
@@ -171,6 +142,8 @@ public class CreateDatabaseView extends VerticalLayout {
         //form.getElement().appendChild(ElementFactory.createHr()); // row break
         dbDir.setWidth("170em");
 
+        // add margin or padding top to checkbox to align it properly
+        cleanDBdirectory.getStyle().set("margin-top", "2em");
         form.addFormRow(dbDir, cleanDBdirectory).setColspan(dbDir, 4);
 
         form.addFormRow(uniprotXmlPath);
