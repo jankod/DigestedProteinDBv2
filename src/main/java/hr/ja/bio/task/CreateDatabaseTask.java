@@ -1,5 +1,6 @@
 package hr.ja.bio.task;
 
+import hr.ja.bio.CreateDatabaseTaskParams;
 import hr.ja.task.Task;
 import hr.ja.task.TaskContext;
 import hr.ja.task.TaskResult;
@@ -9,16 +10,18 @@ import java.time.Duration;
 
 
 @Slf4j
-public class CreateDatabaseTask implements Task {
+public class CreateDatabaseTask implements Task<CreateDatabaseTaskParams> {
 
     @Override
-    public TaskResult submitTask(TaskContext context) {
+    public TaskResult submitTask(TaskContext context, CreateDatabaseTaskParams parameters) {
 
-        log.debug("Create database task");
+        log.debug("Create database task started with params: {}", parameters);
         try {
             Thread.sleep(Duration.ofSeconds(10));
+            log.debug("Finished creating database");
         } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+            Thread.currentThread().interrupt();
+            return TaskResult.failed("Task interrupted");
         }
 
         return TaskResult.ok("Database created");

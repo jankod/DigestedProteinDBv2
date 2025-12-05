@@ -22,10 +22,13 @@ import com.vaadin.flow.dom.ElementFactory;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import hr.ja.bio    .CreateDatabaseSettings;
+import hr.ja.bio.CreateDatabaseTaskParams;
 import hr.ja.bio.TaxonomyDivision;
+import hr.ja.bio.task.CreateDatabaseTask;
 import hr.ja.model.Role;
 import hr.ja.security.AuthenticatedUser;
+import hr.ja.services.TaskExecutionService;
+import hr.ja.services.TaskSubmitService;
 import jakarta.annotation.security.RolesAllowed;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
@@ -44,30 +47,34 @@ import java.nio.file.Path;
 @RolesAllowed(value = Role.ADMIN_STR)
 public class CreateDatabaseView extends VerticalLayout {
 
-    private final IntegerField minPeptideLength = new IntegerField("Min peptide length");
-    private final IntegerField maxPeptideLength = new IntegerField("Max peptide length");
-    private final IntegerField missedCleavage = new IntegerField("Missed cleavage");
-    private final TextField dbDir = new TextField("DB directory");
-    private final Checkbox cleanDBdirectory = new Checkbox("Clean DB directory");
-    private final TextField uniprotXmlPath = new TextField("Uniprot XML path");
-    private final TextField sortTempDir = new TextField("Sort temp dir");
-    private final TextField dbName = new TextField("DB name");
-    private final Select<CreateDatabaseSettings.SupportedEnzime> enzymeType = new Select<>();
-    private final Select<TaxonomyDivision> taxonomyDivision = new Select<>();
-    private final TextArea taxonomyParentsIds = new TextArea("Taxonomy parent IDs (comma separated)");
-    private final TextField ncbiTaxonomyPath = new TextField("NCBI taxonomy path");
+    private IntegerField minPeptideLength = new IntegerField("Min peptide length");
+    private IntegerField maxPeptideLength = new IntegerField("Max peptide length");
+    private IntegerField missedCleavage = new IntegerField("Missed cleavage");
+    private TextField dbDir = new TextField("DB directory");
+    private Checkbox cleanDBdirectory = new Checkbox("Clean DB directory");
+    private TextField uniprotXmlPath = new TextField("Uniprot XML path");
+    private TextField sortTempDir = new TextField("Sort temp dir");
+    private TextField dbName = new TextField("DB name");
+    private Select<CreateDatabaseTaskParams.SupportedEnzime> enzymeType = new Select<>();
+    private Select<TaxonomyDivision> taxonomyDivision = new Select<>();
+    private TextArea taxonomyParentsIds = new TextArea("Taxonomy parent IDs (comma separated)");
+    private TextField ncbiTaxonomyPath = new TextField("NCBI taxonomy path");
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-    private final String storageKey;
+    private final ObjectMapper objectMapper;
 
-    Binder<CreateDatabaseSettings> binder = new Binder<>(CreateDatabaseSettings.class);
+    private final TaskSubmitService taskService;
 
-    public CreateDatabaseView(AuthenticatedUser authenticatedUser) {
+    private String storageKey;
+
+    Binder<CreateDatabaseTaskParams> binder = new Binder<>(CreateDatabaseTaskParams.class);
+
+    public CreateDatabaseView(AuthenticatedUser authenticatedUser, ObjectMapper objectMapper, TaskSubmitService taskService) {
+        this.objectMapper = objectMapper;
+        this.taskService = taskService;
         Optional<String> username = authenticatedUser.get().map(u -> u.getUsername());
         this.storageKey = "digpro-create-db-" + username.orElse("guest");
-
         enzymeType.setLabel("Enzyme type");
-        enzymeType.setItems(CreateDatabaseSettings.SupportedEnzime.values());
+        enzymeType.setItems(CreateDatabaseTaskParams.SupportedEnzime.values());
         taxonomyDivision.setLabel("Taxonomy division");
         taxonomyDivision.setItems(TaxonomyDivision.values());
 
@@ -80,24 +87,24 @@ public class CreateDatabaseView extends VerticalLayout {
         missedCleavage.setErrorMessage("Possible values are 0, 1 or 2");
 
         // binder bindings
-        binder.forField(minPeptideLength).bind(CreateDatabaseSettings::getMinPeptideLength, CreateDatabaseSettings::setMinPeptideLength);
-        binder.forField(maxPeptideLength).bind(CreateDatabaseSettings::getMaxPeptideLength, CreateDatabaseSettings::setMaxPeptideLength);
-        binder.forField(missedCleavage).bind(CreateDatabaseSettings::getMissedCleavage, CreateDatabaseSettings::setMissedCleavage);
-        binder.forField(cleanDBdirectory).bind(CreateDatabaseSettings::isCleanBefore, CreateDatabaseSettings::setCleanBefore);
+        binder.forField(minPeptideLength).bind(CreateDatabaseTaskParams::getMinPeptideLength, CreateDatabaseTaskParams::setMinPeptideLength);
+        binder.forField(maxPeptideLength).bind(CreateDatabaseTaskParams::getMaxPeptideLength, CreateDatabaseTaskParams::setMaxPeptideLength);
+        binder.forField(missedCleavage).bind(CreateDatabaseTaskParams::getMissedCleavage, CreateDatabaseTaskParams::setMissedCleavage);
+        binder.forField(cleanDBdirectory).bind(CreateDatabaseTaskParams::isCleanBefore, CreateDatabaseTaskParams::setCleanBefore);
         binder.forField(dbDir)
               .withValidator(path -> path == null || path.isBlank() || Files.isDirectory(Path.of(path)), "Enter a valid directory")
-              .bind(CreateDatabaseSettings::getDbDir, CreateDatabaseSettings::setDbDir);
+              .bind(CreateDatabaseTaskParams::getDbDir, CreateDatabaseTaskParams::setDbDir);
         binder.forField(uniprotXmlPath)
               .withValidator(path -> path == null || path.isBlank() || Files.exists(Path.of(path)), "File not exists")
-              .bind(CreateDatabaseSettings::getUniprotXmlPath, CreateDatabaseSettings::setUniprotXmlPath);
+              .bind(CreateDatabaseTaskParams::getUniprotXmlPath, CreateDatabaseTaskParams::setUniprotXmlPath);
         binder.forField(sortTempDir)
               .withValidator(path -> path == null || path.isBlank() || Files.isDirectory(Path.of(path)), "Enter a valid directory")
-              .bind(CreateDatabaseSettings::getSortTempDir, CreateDatabaseSettings::setSortTempDir);
+              .bind(CreateDatabaseTaskParams::getSortTempDir, CreateDatabaseTaskParams::setSortTempDir);
 
         binder.forField(dbName)
-              .bind(CreateDatabaseSettings::getDbName, CreateDatabaseSettings::setDbName);
-        binder.forField(enzymeType).bind(CreateDatabaseSettings::getEnzymeType, CreateDatabaseSettings::setEnzymeType);
-        binder.forField(taxonomyDivision).bind(CreateDatabaseSettings::getTaxonomyDivision, CreateDatabaseSettings::setTaxonomyDivision);
+              .bind(CreateDatabaseTaskParams::getDbName, CreateDatabaseTaskParams::setDbName);
+        binder.forField(enzymeType).bind(CreateDatabaseTaskParams::getEnzymeType, CreateDatabaseTaskParams::setEnzymeType);
+        binder.forField(taxonomyDivision).bind(CreateDatabaseTaskParams::getTaxonomyDivision, CreateDatabaseTaskParams::setTaxonomyDivision);
         // taxonomyParentsIds needs conversion
         binder.forField(taxonomyParentsIds)
               .withConverter(new Converter<String, int[]>() {
@@ -121,10 +128,10 @@ public class CreateDatabaseView extends VerticalLayout {
                       return value == null ? "" : Arrays.stream(value).mapToObj(String::valueOf).collect(Collectors.joining(","));
                   }
               })
-              .bind(CreateDatabaseSettings::getTaxonomyParentsIds, CreateDatabaseSettings::setTaxonomyParentsIds);
+              .bind(CreateDatabaseTaskParams::getTaxonomyParentsIds, CreateDatabaseTaskParams::setTaxonomyParentsIds);
         binder.forField(ncbiTaxonomyPath)
               .withValidator(path -> path == null || path.isBlank() || Files.exists(Path.of(path)), "File not exists")
-              .bind(CreateDatabaseSettings::getNcbiTaxonomyPath, CreateDatabaseSettings::setNcbiTaxonomyPath);
+              .bind(CreateDatabaseTaskParams::getNcbiTaxonomyPath, CreateDatabaseTaskParams::setNcbiTaxonomyPath);
 
         Button load = new Button("Load", e -> loadSettings());
         Button save = new Button("Save", e -> saveSettings());
@@ -167,7 +174,7 @@ public class CreateDatabaseView extends VerticalLayout {
     }
 
     private void loadSettings() {
-        CreateDatabaseSettings defaults = new CreateDatabaseSettings();
+        CreateDatabaseTaskParams defaults = new CreateDatabaseTaskParams();
 
         binder.readBean(defaults);
         loadFromLocalStorage();
@@ -175,11 +182,12 @@ public class CreateDatabaseView extends VerticalLayout {
     }
 
     private void saveSettings() {
-        CreateDatabaseSettings s = new CreateDatabaseSettings();
+        CreateDatabaseTaskParams s = new CreateDatabaseTaskParams();
 
         try {
             binder.writeBean(s);
             saveToLocalStorage(s);
+            taskService.submit(CreateDatabaseTask.class, s);
             Notification.show("Settings saved", 1500, Notification.Position.TOP_CENTER);
         } catch (ValidationException ex) {
             Notification.show("Error saving settings: " + ex.getMessage(), 3000, Notification.Position.TOP_CENTER);
@@ -194,7 +202,7 @@ public class CreateDatabaseView extends VerticalLayout {
                       return;
                   }
                   try {
-                      CreateDatabaseSettings stored = objectMapper.readValue(json, CreateDatabaseSettings.class);
+                      CreateDatabaseTaskParams stored = objectMapper.readValue(json, CreateDatabaseTaskParams.class);
                       binder.readBean(stored);
                   } catch (Exception ignored) {
                       // ignore malformed stored data
@@ -202,7 +210,7 @@ public class CreateDatabaseView extends VerticalLayout {
               });
     }
 
-    private void saveToLocalStorage(CreateDatabaseSettings settings) {
+    private void saveToLocalStorage(CreateDatabaseTaskParams settings) {
         try {
             String json = objectMapper.writeValueAsString(settings);
             UI.getCurrent().getPage().executeJs("window.localStorage.setItem($0, $1)", storageKey, json);

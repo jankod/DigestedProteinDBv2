@@ -31,6 +31,11 @@ public class SecurityConfiguration {
         // Icons from the line-awesome addon
         http.authorizeHttpRequests(authorize -> authorize.requestMatchers("/line-awesome/**").permitAll());
 
+        // Allow H2 console in dev (and disable CSRF/frame blocking for it)
+        http.authorizeHttpRequests(authorize -> authorize.requestMatchers("/h2/**").permitAll());
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2/**"));
+        http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+
         http.with(vaadin(), vaadin -> {
             vaadin.loginView(LoginView.class);
         });

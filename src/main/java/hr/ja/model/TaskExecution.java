@@ -6,9 +6,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.Instant;
-import java.util.UUID;
 
-@Table("app_user")
+@Table("task_execution")
 @Getter
 @Setter
 public class TaskExecution {
@@ -16,16 +15,18 @@ public class TaskExecution {
     @Id
     private Long id;
 
-    String taskName;
+    private String taskName;
 
-    TaskStatus status;
+    private String taskClass;
 
-    String resultMessage;
+    private TaskStatus status;
 
-    // start stoped timestamps
-    Instant startTime;
+    private String resultMessage;
 
-    Instant endTime;
+    private String parametersJson;
+
+    private Instant startTime;
+
+    private Instant endTime;
 }
-
 
