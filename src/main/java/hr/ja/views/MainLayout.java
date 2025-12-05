@@ -167,6 +167,9 @@ public class MainLayout extends AppLayout {
               new MenuItemInfo("Admin ", LineAwesomeIcon.FILE.create(), AdminView.class), //
               new MenuItemInfo("Analyse ", LineAwesomeIcon.FILE.create(), CreateDatabaseView.class), //
 
+              // CreditCardFormView
+              new MenuItemInfo("Credit Card Form", LineAwesomeIcon.CREDIT_CARD_SOLID.create(), hr.ja.views.CreditCardFormView.class) //
+
         };
     }
 
