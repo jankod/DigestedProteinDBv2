@@ -1,0 +1,12 @@
+:host {
+  --vaadin-overlay-width: calc(var(--lumo-size-m) * 15);
+}
+
+:host::part(card) {
+  width: calc(var(--lumo-size-m) * 15) !important;
+  max-width: 94vw;
+}
+
+:host::part(brand) {
+  max-width: 560px;
+}
