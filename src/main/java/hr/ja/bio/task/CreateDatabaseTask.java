@@ -14,14 +14,13 @@ public class CreateDatabaseTask implements Task<CreateDatabaseTaskParams> {
 
     @Override
     public TaskResult submitTask(TaskContext context, CreateDatabaseTaskParams parameters) {
-
-        log.debug("Create database task started with params: {}", parameters);
+        log.debug("Create database task {} started with params: {}", context.getTaskExecutionId(), parameters);
         try {
             Thread.sleep(Duration.ofSeconds(10));
-            log.debug("Finished creating database");
+            log.debug("Finished creating database task {}", context.getTaskExecutionId());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return TaskResult.failed("Task interrupted");
+            return TaskResult.failed("Task interrupted. ");
         }
 
         return TaskResult.ok("Database created");

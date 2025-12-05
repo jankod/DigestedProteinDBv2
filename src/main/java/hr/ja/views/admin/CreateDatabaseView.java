@@ -21,11 +21,13 @@ import com.vaadin.flow.data.converter.Converter;
 import com.vaadin.flow.dom.ElementFactory;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.router.Route;
 import hr.ja.bio.CreateDatabaseTaskParams;
 import hr.ja.bio.TaxonomyDivision;
 import hr.ja.bio.task.CreateDatabaseTask;
 import hr.ja.model.Role;
+import hr.ja.model.TaskExecution;
 import hr.ja.security.AuthenticatedUser;
 import hr.ja.services.TaskExecutionService;
 import hr.ja.services.TaskSubmitService;
@@ -187,8 +189,12 @@ public class CreateDatabaseView extends VerticalLayout {
         try {
             binder.writeBean(s);
             saveToLocalStorage(s);
-            taskService.submit(CreateDatabaseTask.class, s);
+            TaskExecution taskExecution = taskService.submit(CreateDatabaseTask.class, s);
             Notification.show("Settings saved", 1500, Notification.Position.TOP_CENTER);
+
+            // forward to task list view
+            UI.getCurrent().navigate(ShowTasksView.class, QueryParameters.of("id", taskExecution.getId().toString()));
+
         } catch (ValidationException ex) {
             Notification.show("Error saving settings: " + ex.getMessage(), 3000, Notification.Position.TOP_CENTER);
         }

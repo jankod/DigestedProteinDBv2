@@ -1,7 +1,10 @@
 package hr.ja.task;
 
+import lombok.Getter;
+
 import java.util.concurrent.atomic.AtomicBoolean;
 
+@Getter
 public class TaskContext {
 
     private final Long taskExecutionId;
@@ -9,10 +12,6 @@ public class TaskContext {
 
     public TaskContext(Long taskExecutionId) {
         this.taskExecutionId = taskExecutionId;
-    }
-
-    public Long getTaskExecutionId() {
-        return taskExecutionId;
     }
 
     public boolean isCancelled() {

@@ -33,10 +33,9 @@ public class TaskSubmitService {
         TaskHolder holder = new TaskHolder();
         holder.setTaskExecution(execution);
         holder.setContext(context);
-
+        taskService.addToRunningTasks(holder);
         Future<?> future = taskExecutor.submit(() -> runTask(task, parameters, context, execution.getId()));
         holder.setFuture(future);
-        taskService.addToMemoryTasks(holder);
         return execution;
     }
 
@@ -56,7 +55,7 @@ public class TaskSubmitService {
         } catch (Exception e) {
             taskService.markFailed(executionId, e.getMessage());
         } finally {
-            taskService.removeTask(executionId);
+            taskService.removeRunningTask(executionId);
         }
     }
 }
