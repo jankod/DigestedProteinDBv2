@@ -36,6 +36,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Width;
 import hr.ja.model.User;
 import hr.ja.security.AuthenticatedUser;
 import hr.ja.views.admin.AdminView;
+import hr.ja.views.admin.CreateDatabaseView;
 import hr.ja.views.feed.FeedView;
 import hr.ja.views.helloworld.HelloWorldView;
 
@@ -63,7 +64,7 @@ public class MainLayout extends AppLayout {
             RouterLink link = new RouterLink();
             // Use Lumo classnames for various styling
             link.addClassNames(Display.FLEX, Gap.XSMALL, Height.MEDIUM, AlignItems.CENTER, Padding.Horizontal.SMALL,
-                    TextColor.BODY);
+                  TextColor.BODY);
             link.setRoute(view);
 
             Span text = new Span(menuTitle);
@@ -157,13 +158,14 @@ public class MainLayout extends AppLayout {
     private MenuItemInfo[] createMenuItems() {
         return new MenuItemInfo[]{ //
 
-               new MenuItemInfo("Home", LineAwesomeIcon.BATTERY_FULL_SOLID.create(), HomeView.class), //
+              new MenuItemInfo("Home", LineAwesomeIcon.BATTERY_FULL_SOLID.create(), HomeView.class), //
 
-                new MenuItemInfo("Hello World", LineAwesomeIcon.GLOBE_SOLID.create(), HelloWorldView.class), //
+              new MenuItemInfo("Hello World", LineAwesomeIcon.GLOBE_SOLID.create(), HelloWorldView.class), //
 
-                new MenuItemInfo("Feed", LineAwesomeIcon.LIST_SOLID.create(), FeedView.class), //
+              new MenuItemInfo("Feed", LineAwesomeIcon.LIST_SOLID.create(), FeedView.class), //
 
-                new MenuItemInfo("Admin ", LineAwesomeIcon.FILE.create(), AdminView.class), //
+              new MenuItemInfo("Admin ", LineAwesomeIcon.FILE.create(), AdminView.class), //
+              new MenuItemInfo("Analyse ", LineAwesomeIcon.FILE.create(), CreateDatabaseView.class), //
 
         };
     }
