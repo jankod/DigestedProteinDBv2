@@ -1,50 +1,29 @@
 package hr.ja.services;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import hr.ja.model.TaskExecution;
 import hr.ja.model.TaskStatus;
+import hr.ja.repo.TaskExecutionRepository;
 import hr.ja.task.Task;
 import hr.ja.task.TaskParameters;
 import hr.ja.task.TaskResult;
-import hr.ja.repo.TaskExecutionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
 public class TaskExecutionService {
 
-    private Map<Long, TaskHolder> runningTask = new ConcurrentHashMap<>();
     private final TaskExecutionRepository taskExecutionRepository;
+    private final ObjectMapper objectMapper;
 
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public boolean cancel(Long taskExecutionId) {
-        TaskHolder holder = runningTask.get(taskExecutionId);
-        if (holder == null) {
-            return false;
-        }
-        holder.getContext().markCancelled();
-        holder.getFuture().cancel(true);
-        TaskExecution te = taskExecutionRepository.findById(taskExecutionId).orElse(null);
-        if (te != null) {
-            te.setStatus(TaskStatus.CANCELLED);
-            te.setResultMessage("Cancelled by user");
-            te.setEndTime(Instant.now());
-            taskExecutionRepository.save(te);
-        }
-        runningTask.remove(taskExecutionId);
-        return true;
-    }
-
-
+    @Transactional(readOnly = true)
     public TaskExecution getTaskExecution(Long taskExecutionId) {
         return taskExecutionRepository.findById(taskExecutionId).orElse(null);
     }
@@ -59,7 +38,7 @@ public class TaskExecutionService {
         TaskExecution taskExecution = new TaskExecution();
         taskExecution.setTaskName(task.getClass().getSimpleName());
         taskExecution.setTaskClass(task.getClass().getName());
-        taskExecution.setParametersJson(parameters != null ? parameters.toJson() : null);
+        taskExecution.setParametersJson(parameters != null ? parameters.toJson(objectMapper) : null);
         taskExecution.setStatus(TaskStatus.PENDING);
         taskExecution.setResultMessage(null);
         taskExecution.setStartTime(Instant.now());
@@ -97,20 +76,8 @@ public class TaskExecutionService {
         taskExecutionRepository.save(te);
     }
 
-    public void addToRunningTasks(TaskHolder holder) {
-        runningTask.put(holder.getTaskExecution().getId(), holder);
-    }
 
-    public void removeRunningTask(Long executionId) {
-        runningTask.remove(executionId);
-    }
-
-    public List<TaskHolder> getAllExecutions() {
-        return runningTask.values().stream().sorted(new Comparator<TaskHolder>() {
-            @Override
-            public int compare(TaskHolder o1, TaskHolder o2) {
-                return o1.getTaskExecution().getStartTime().compareTo(o2.getTaskExecution().getStartTime());
-            }
-        }).toList();
+    public List<TaskExecution> getAllExecutions() {
+        return taskExecutionRepository.findAllByOrderByStartTimeDesc();
     }
 }

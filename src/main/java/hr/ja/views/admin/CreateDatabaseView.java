@@ -23,14 +23,13 @@ import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.router.Route;
-import hr.ja.bio.CreateDatabaseTaskParams;
+import hr.ja.bio.task.CreateDatabaseTaskParams;
 import hr.ja.bio.TaxonomyDivision;
 import hr.ja.bio.task.CreateDatabaseTask;
 import hr.ja.model.Role;
 import hr.ja.model.TaskExecution;
 import hr.ja.security.AuthenticatedUser;
-import hr.ja.services.TaskExecutionService;
-import hr.ja.services.TaskSubmitService;
+import hr.ja.services.TaskService;
 import jakarta.annotation.security.RolesAllowed;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
@@ -64,13 +63,13 @@ public class CreateDatabaseView extends VerticalLayout {
 
     private final ObjectMapper objectMapper;
 
-    private final TaskSubmitService taskService;
+    private final TaskService taskService;
 
     private String storageKey;
 
     Binder<CreateDatabaseTaskParams> binder = new Binder<>(CreateDatabaseTaskParams.class);
 
-    public CreateDatabaseView(AuthenticatedUser authenticatedUser, ObjectMapper objectMapper, TaskSubmitService taskService) {
+    public CreateDatabaseView(AuthenticatedUser authenticatedUser, ObjectMapper objectMapper, TaskService taskService) {
         this.objectMapper = objectMapper;
         this.taskService = taskService;
         Optional<String> username = authenticatedUser.get().map(u -> u.getUsername());
@@ -92,7 +91,7 @@ public class CreateDatabaseView extends VerticalLayout {
         binder.forField(minPeptideLength).bind(CreateDatabaseTaskParams::getMinPeptideLength, CreateDatabaseTaskParams::setMinPeptideLength);
         binder.forField(maxPeptideLength).bind(CreateDatabaseTaskParams::getMaxPeptideLength, CreateDatabaseTaskParams::setMaxPeptideLength);
         binder.forField(missedCleavage).bind(CreateDatabaseTaskParams::getMissedCleavage, CreateDatabaseTaskParams::setMissedCleavage);
-        binder.forField(cleanDBdirectory).bind(CreateDatabaseTaskParams::isCleanBefore, CreateDatabaseTaskParams::setCleanBefore);
+        binder.forField(cleanDBdirectory).bind(CreateDatabaseTaskParams::getCleanBefore, CreateDatabaseTaskParams::setCleanBefore);
         binder.forField(dbDir)
               .withValidator(path -> path == null || path.isBlank() || Files.isDirectory(Path.of(path)), "Enter a valid directory")
               .bind(CreateDatabaseTaskParams::getDbDir, CreateDatabaseTaskParams::setDbDir);
@@ -189,7 +188,7 @@ public class CreateDatabaseView extends VerticalLayout {
         try {
             binder.writeBean(s);
             saveToLocalStorage(s);
-            TaskExecution taskExecution = taskService.submit(CreateDatabaseTask.class, s);
+            TaskExecution taskExecution = taskService.run(CreateDatabaseTask.class, s);
             Notification.show("Settings saved", 1500, Notification.Position.TOP_CENTER);
 
             // forward to task list view
