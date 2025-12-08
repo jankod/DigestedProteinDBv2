@@ -16,9 +16,10 @@ public interface TaskParameters {
     }
 
     @SuppressWarnings("unchecked")
-    default <T extends TaskParameters> T copyFromJson(String json, ObjectMapper mapper) {
+    default void copyFromJson(String json, ObjectMapper mapper) {
         try {
-            return (T) mapper.readValue(json, this.getClass());
+            //return (T) mapper.readValue(json, this.getClass());
+            mapper.readerForUpdating(this).readValue(json);
         } catch (Exception e) {
             throw new RuntimeException("Failed to deserialize TaskParameters", e);
         }

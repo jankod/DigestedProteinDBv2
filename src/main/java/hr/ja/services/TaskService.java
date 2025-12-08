@@ -2,10 +2,7 @@ package hr.ja.services;
 
 import hr.ja.model.TaskExecution;
 import hr.ja.model.TaskStatus;
-import hr.ja.task.Task;
-import hr.ja.task.TaskContext;
-import hr.ja.task.TaskParameters;
-import hr.ja.task.TaskResult;
+import hr.ja.task.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -37,6 +34,7 @@ public class TaskService {
         Task<P> task = createTaskFromClass(taskClass);
 
         TaskExecution execution = executionService.createExecutionRecord(task, parameters);
+
         TaskContext context = new TaskContext(execution.getId());
         TaskHolder holder = new TaskHolder();
         holder.setTaskExecution(execution);
@@ -65,6 +63,13 @@ public class TaskService {
         return true;
     }
 
+    public List<TaskExecution> getAllRunningExecutions() {
+        return runningTask.values().stream()
+              .sorted(comparing)
+              .map(TaskHolder::getTaskExecution)
+              .toList();
+    }
+
 
     private <P extends TaskParameters> Task<P> createTaskFromClass(Class<? extends Task<P>> taskClass) {
         try {
@@ -86,17 +91,15 @@ public class TaskService {
         }
     }
 
-    public void addToRunningTasks(TaskHolder holder) {
+    private void addToRunningTasks(TaskHolder holder) {
         runningTask.put(holder.getTaskExecution().getId(), holder);
     }
 
-    public void removeRunningTask(Long executionId) {
+    private void removeRunningTask(Long executionId) {
         runningTask.remove(executionId);
     }
 
     private final static Comparator<TaskHolder> comparing = Comparator.comparing(o -> o.getTaskExecution().getStartTime());
 
-    public List<TaskHolder> getAllRunningExecutions() {
-        return runningTask.values().stream().sorted(comparing).toList();
-    }
+
 }

@@ -5,6 +5,7 @@ import hr.ja.model.TaskExecution;
 import hr.ja.model.TaskStatus;
 import hr.ja.repo.TaskExecutionRepository;
 import hr.ja.task.Task;
+import hr.ja.task.TaskListener;
 import hr.ja.task.TaskParameters;
 import hr.ja.task.TaskResult;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,6 @@ public class TaskExecutionService {
     private final TaskExecutionRepository taskExecutionRepository;
     private final ObjectMapper objectMapper;
 
-
     @Transactional(readOnly = true)
     public TaskExecution getTaskExecution(Long taskExecutionId) {
         return taskExecutionRepository.findById(taskExecutionId).orElse(null);
@@ -36,6 +36,8 @@ public class TaskExecutionService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     protected <P extends TaskParameters> TaskExecution createExecutionRecord(Task<P> task, P parameters) {
         TaskExecution taskExecution = new TaskExecution();
+
+        // TODO: task name from annotation if present or other source
         taskExecution.setTaskName(task.getClass().getSimpleName());
         taskExecution.setTaskClass(task.getClass().getName());
         taskExecution.setParametersJson(parameters != null ? parameters.toJson(objectMapper) : null);
@@ -80,4 +82,6 @@ public class TaskExecutionService {
     public List<TaskExecution> getAllExecutions() {
         return taskExecutionRepository.findAllByOrderByStartTimeDesc();
     }
+
+
 }

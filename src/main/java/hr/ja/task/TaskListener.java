@@ -1,12 +1,9 @@
 package hr.ja.task;
 
-public class TaskListener {
+public interface TaskListener {
 
-    public void onUpdate(Long taskExecutionId, String message, int percent) {
+    void onUpdateProgress(Long taskExecutionId, String message, int percent);
 
-    }
+    void onAddLog(Long taskExecutionId, String message);
 
-    public void addLog(Long taskExecutionId, String message) {
-
-    }
 }
